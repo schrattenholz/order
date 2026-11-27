@@ -38,7 +38,9 @@ jQuery( document ).ready(function() {
 				console.log("Die Passwörter stimmen nicht überein.");
 				event.stopPropagation();
 			}else if (jQuery('#signup-tab')[0].checkValidity() === false) {
-				jQuery('#CreateUserAccountPassword').find(".invalid-feedback").html("Das Passwort muss 6 bis 12 Zeichen haben und aus Zahlen sowie Klein/Großbuchstaben bestehen.")
+				// Ohne was-validated zeigt Bootstrap die Fehlertexte nicht -- der Klick blieb sonst stumm
+				jQuery('#signup-tab').addClass('was-validated');
+				jQuery('#CreateUserAccountPassword').closest('.password-toggle').find(".invalid-feedback").html("Mindestens 8 Zeichen und mindestens drei dieser vier Arten: Kleinbuchstaben, Großbuchstaben, Ziffern, Sonderzeichen.");
 				event.stopPropagation();
 			} else {
 				jQuery('#CreateUserAccountPasswordConfirmFeedback').attr('style','display:none;');
