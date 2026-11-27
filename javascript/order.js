@@ -215,6 +215,19 @@ if(jQuery('#checkoutSummary').length>0){
 
 	});
 
+	// Meldung im Anmelde-/Registrierungsdialog selbst anzeigen, ueber dem Absende-Knopf.
+	// Bisher kam sie als kleiner Toast oben ueber der Navigation und verschwand nach 3 s.
+	function dialogMeldung(form, art, text){
+		var box=form.find('.dialog-meldung');
+		if(!box.length){
+			box=jQuery('<div class="dialog-meldung alert mt-3 mb-3" role="alert"></div>');
+			form.find('button[type=submit]').last().before(box);
+			// Fehler verschwindet, sobald man etwas aendert
+			form.on('input change', function(){ if(box.hasClass('alert-danger')){ box.hide(); } });
+		}
+		box.removeClass('alert-danger alert-success alert-info').addClass('alert-'+art).html(text).show();
+		if(box[0].scrollIntoView){ box[0].scrollIntoView({block:'nearest'}); }
+	}
 	function doLogin(loginForm){
 		jQuery.ajax({
 			url: pageLink+"/loginMember?person="+encodeURIComponent(JSON.stringify(loginForm.serializeObject())),
@@ -232,15 +245,7 @@ if(jQuery('#checkoutSummary').length>0){
 
 			console.log("loginMember="+status);
 				if(status=='error'){
-					
-					$('#toast_error').toast({
-						autohide: true,
-						delay:3000,
-						animation:true
-					});
-					$('#toast_error .toast-header .content').html("Fehler");
-					$('#toast_error .toast-body').html(message);
-					$('#toast_error').toast('show');
+					dialogMeldung(loginForm, 'danger', message);
 				}else{
 					if(status=='info' || status=='warning'){
 						$('#toast_success').toast({
@@ -275,34 +280,18 @@ if(jQuery('#checkoutSummary').length>0){
 				$returnValues->Value='object';
 			*/
 
-			console.log("loginMember="+status);
-			$('#signin-modal').on('hidden.bs.modal', function (e) {
-				$('#signin-modal').unbind('hidden.bs.modal');
-			  if(status=='error'){
-					
-					$('#toast_error').toast({
-						autohide: true,
-						delay:3000,
-						animation:true
-					});
-					$('#toast_error .toast-header .content').html("Fehler");
-					$('#toast_error .toast-body').html(message);
-					$('#toast_error').toast('show');
-				}else{
-					$('#toast_success').toast({
-						autohide: true,
-						delay:7000,
-						animation:true
-					});
-					$('#toast_success .toast-header .content').html("Registrierung erfolgreich");
-					$('#toast_success .toast-body').html("Wir haben Ihnen eine E-Mail gesendet, mit der Sie die Registrierung abschliessen können.");
-					$('#toast_success').toast('show');
-					//window.location=pageLink;
-				}
-			});
+			console.log("registerMember="+status);
 			jQuery("#registrationBtn .spinner-border").removeClass("d-innerblock").addClass("d-none");
 			jQuery("#registrationBtn").removeAttr("disabled");
-			$('#signin-modal').modal('hide');
+			if(status=='error'){
+				// Dialog bleibt offen, Eingaben bleiben erhalten
+				dialogMeldung(loginForm, 'danger', message);
+			}else{
+				// Meldung vom Server (bei Wiederverkaeufern mit Hinweis zur Pruefung) bleibt im Dialog stehen
+				dialogMeldung(loginForm, status=='info' ? 'info' : 'success', message);
+				loginForm.find('input, select').prop('disabled', true);
+				jQuery("#registrationBtn").hide();
+			}
 
 				
 			}
